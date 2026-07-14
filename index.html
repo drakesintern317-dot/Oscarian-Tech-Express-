@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oscarian Tech Express — Client Portal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+  :root{
+    --purple-deep:#1c0d2e;
+    --purple-mid:#2a1445;
+    --purple-card:#241138;
+    --gold:#d9ab3d;
+    --gold-light:#f0d78c;
+    --cream:#f6efe1;
+    --green:#0d3d2a;
+    --green-light:#1a6b46;
+    --crimson:#8a1538;
+    --crimson-light:#b12047;
+    --muted:#a99bc2;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:
+      radial-gradient(ellipse at 50% -10%, #3a1c5c 0%, var(--purple-deep) 60%),
+      var(--purple-deep);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    color:var(--cream);
+    padding:24px 12px;
+  }
+
+  .app{
+    width:100%;
+    max-width:430px;
+    background:linear-gradient(180deg,#241138,#1c0d2e);
+    border:1px solid rgba(217,171,61,.35);
+    border-radius:26px;
+    overflow:hidden;
+    box-shadow:0 30px 60px rgba(0,0,0,.55);
+    position:relative;
+  }
+
+  /* flag strip */
+  .flag{height:6px;display:flex;}
+  .flag div{flex:1;}
+  .flag .b{background:#000;}
+  .flag .r{background:#bb0000;}
+  .flag .g{background:var(--green);}
+
+  /* header */
+  .app-header{
+    padding:18px 20px 14px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    border-bottom:1px solid rgba(217,171,61,.25);
+  }
+  .crest-mini{
+    width:42px;height:42px;flex-shrink:0;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));
+  }
+  .brand-block{flex:1;}
+  .brand-name{
+    font-family:'Playfair Display',serif;
+    font-weight:900;
+    font-size:19px;
+    color:var(--gold-light);
+    letter-spacing:.5px;
+    line-height:1.1;
+  }
+  .brand-name span{font-size:12px; letter-spacing:3px; color:var(--gold); display:block; font-family:'Inter',sans-serif; font-weight:700; margin-top:1px;}
+  .header-status{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+    text-align:right;
+  }
+  .header-status b{color:var(--gold-light);}
+
+  /* bottom nav */
+  .nav{
+    display:flex;
+    border-top:1px solid rgba(217,171,61,.25);
+    background:rgba(0,0,0,.2);
+  }
+  .nav button{
+    flex:1;
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-family:'Inter',sans-serif;
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:.3px;
+    padding:12px 4px 10px;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    transition:color .15s;
+  }
+  .nav button .ic{font-size:18px;}
+  .nav button.active{color:var(--gold-light);}
+  .nav button.active .ic{filter:drop-shadow(0 0 6px rgba(217,171,61,.6));}
+
+  /* screen container */
+  .screen{
+    padding:22px 20px 26px;
+    min-height:420px;
+  }
+  .hidden{display:none !important;}
+
+  h2.title{
+    font-family:'Playfair Display',serif;
+    font-size:24px;
+    color:var(--gold-light);
+    margin:0 0 4px;
+  }
+  p.subtitle{
+    color:var(--muted);
+    font-size:13.5px;
+    margin:0 0 20px;
+    line-height:1.5;
+  }
+
+  /* home */
+  .hero-crest{
+    width:120px;
+    margin:6px auto 14px;
+    display:block;
+    filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));
+  }
+  .hero-title{
+    text-align:center;
+    font-family:'Playfair Display',serif;
+    font-weight:900;
+    font-size:30px;
+    background:linear-gradient(180deg,var(--gold-light),var(--gold) 60%,#a97a1e);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    line-height:1.1;
+  }
+  .hero-sub{text-align:center; letter-spacing:6px; font-family:'Playfair Display',serif; font-size:15px; color:var(--gold-light); margin-top:2px;}
+  .hero-tag{text-align:center; font-size:12.5px; color:var(--muted); margin-top:10px; letter-spacing:1px; text-transform:uppercase;}
+  .hero-loc{text-align:center; font-size:12.5px; color:var(--cream); margin-top:14px; line-height:1.5; font-weight:600;}
+
+  .btn{
+    display:block;
+    width:100%;
+    text-align:center;
+    padding:14px;
+    border-radius:12px;
+    border:1px solid var(--gold);
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    cursor:pointer;
+    margin-top:12px;
+    transition:transform .1s;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn-primary{background:linear-gradient(135deg,var(--crimson-light),var(--crimson)); color:var(--gold-light); border-color:var(--gold);}
+  .btn-gold{background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:var(--purple-deep); border-color:var(--gold);}
+  .btn-outline{background:transparent; color:var(--gold-light); border-color:rgba(217,171,61,.5);}
+  .btn-green{background:linear-gradient(135deg,var(--green-light),var(--green)); color:var(--cream); border-color:rgba(217,171,61,.5);}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  .btn-sm{padding:9px; font-size:12.5px; margin-top:0;}
+
+  .why-mini{
+    margin-top:22px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .why-mini div{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(217,171,61,.25);
+    border-radius:10px;
+    padding:10px;
+    font-size:11.5px;
+    text-align:center;
+    color:var(--cream);
+  }
+
+  /* forms */
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block; font-size:12px; font-weight:700; color:var(--gold-light);
+    letter-spacing:.5px; margin-bottom:6px; text-transform:uppercase;
+  }
+  .field input{
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    border:1px solid rgba(217,171,61,.4);
+    background:rgba(255,255,255,.05);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    outline:none;
+  }
+  .field input:focus{border-color:var(--gold);}
+  .field small{color:var(--muted); font-size:11px;}
+  .error-msg{
+    background:rgba(138,21,56,.3);
+    border:1px solid var(--crimson-light);
+    color:var(--gold-light);
+    padding:10px 12px;
+    border-radius:10px;
+    font-size:12.5px;
+    margin-bottom:14px;
+  }
+  .switch-link{
+    text-align:center; margin-top:16px; font-size:12.5px; color:var(--muted);
+  }
+  .switch-link a{color:var(--gold-light); cursor:pointer; font-weight:700; text-decoration:underline;}
+
+  /* services */
+  .cat-block{margin-bottom:20px;}
+  .cat-head{
+    font-family:'Playfair Display',serif;
+    font-size:16px;
+    color:var(--gold-light);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+    border-bottom:1px solid rgba(217,171,61,.3);
+    padding-bottom:6px;
+  }
+  .cat-head .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);}
+
+  .svc-row{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(217,171,61,.2);
+    border-radius:12px;
+    padding:12px 14px;
+    margin-bottom:10px;
+  }
+  .svc-top{display:flex; justify-content:space-between; align-items:center; gap:10px;}
+  .svc-name{font-size:13.5px; font-weight:600; line-height:1.35; flex:1;}
+  .svc-price{font-family:'Space Mono',monospace; color:var(--gold-light); font-weight:700; font-size:13px; white-space:nowrap;}
+  .svc-actions{margin-top:10px; display:flex; gap:8px; align-items:center;}
+  .svc-actions input[type=number]{
+    width:100px; padding:9px 10px; border-radius:8px; border:1px solid rgba(217,171,61,.4);
+    background:rgba(255,255,255,.05); color:var(--cream); font-family:'Space Mono',monospace; font-size:12.5px;
+  }
+
+  /* pay screen */
+  .order-card{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(217,171,61,.25);
+    border-radius:12px;
+    padding:12px 14px;
+    margin-bottom:10px;
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .order-card input[type=checkbox]{margin-top:3px; accent-color:var(--gold);}
+  .order-info{flex:1;}
+  .order-name{font-size:13.5px; font-weight:700;}
+  .order-meta{font-size:11px; color:var(--muted); margin-top:2px;}
+  .order-price{font-family:'Space Mono',monospace; color:var(--gold-light); font-weight:700; font-size:13px; white-space:nowrap;}
+  .badge{
+    display:inline-block; font-size:10px; font-weight:700; letter-spacing:.5px;
+    padding:2px 8px; border-radius:20px; margin-top:4px;
+  }
+  .badge-pending{background:rgba(217,171,61,.2); color:var(--gold-light); border:1px solid var(--gold);}
+  .badge-paid{background:rgba(13,61,42,.5); color:#8ee6b8; border:1px solid var(--green-light);}
+
+  .total-bar{
+    display:flex; justify-content:space-between; align-items:center;
+    background:linear-gradient(90deg,var(--green),#0a2e20);
+    border:1px solid rgba(217,171,61,.5);
+    border-radius:12px;
+    padding:14px 16px;
+    margin:16px 0;
+  }
+  .total-bar .label{font-size:12.5px; color:var(--gold-light); font-weight:700; letter-spacing:.5px;}
+  .total-bar .amount{font-family:'Space Mono',monospace; font-size:20px; font-weight:700; color:#fff;}
+
+  .pay-instructions{
+    background:rgba(255,255,255,.04);
+    border:1px dashed rgba(217,171,61,.5);
+    border-radius:12px;
+    padding:14px;
+    font-size:12.5px;
+    line-height:1.7;
+    margin-bottom:16px;
+  }
+  .pay-instructions b{color:var(--gold-light);}
+  .till-num{
+    font-family:'Space Mono',monospace;
+    font-size:16px;
+    color:#fff;
+    background:rgba(0,0,0,.3);
+    padding:2px 8px;
+    border-radius:6px;
+  }
+
+  .receipt{
+    background:rgba(13,61,42,.35);
+    border:1px solid var(--green-light);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:12px;
+    font-size:12.5px;
+  }
+  .receipt .ref{font-family:'Space Mono',monospace; color:var(--gold-light); font-weight:700;}
+
+  .empty-state{
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    padding:40px 10px;
+  }
+  .empty-state .ic{font-size:32px; display:block; margin-bottom:10px;}
+
+  /* account screen */
+  .profile-card{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(217,171,61,.3);
+    border-radius:14px;
+    padding:18px;
+    margin-bottom:18px;
+  }
+  .profile-avatar{
+    width:56px;height:56px;border-radius:50%;
+    background:linear-gradient(135deg,var(--gold-light),var(--gold));
+    color:var(--purple-deep);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display',serif; font-weight:900; font-size:22px;
+    margin-bottom:10px;
+  }
+  .profile-name{font-family:'Playfair Display',serif; font-size:18px; color:var(--gold-light);}
+  .profile-meta{font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.6;}
+  .stat-row{display:flex; gap:10px; margin-top:14px;}
+  .stat{
+    flex:1; background:rgba(0,0,0,.25); border-radius:10px; padding:10px; text-align:center;
+    border:1px solid rgba(217,171,61,.25);
+  }
+  .stat .num{font-family:'Space Mono',monospace; font-size:17px; color:var(--gold-light); font-weight:700;}
+  .stat .lbl{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:2px;}
+
+  .toast{
+    position:fixed;
+    bottom:20px; left:50%; transform:translateX(-50%);
+    background:var(--purple-mid);
+    border:1px solid var(--gold);
+    color:var(--gold-light);
+    padding:12px 20px;
+    border-radius:30px;
+    font-size:13px;
+    font-weight:600;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+    z-index:999;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s, transform .25s;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(-6px);}
+
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-thumb{background:rgba(217,171,61,.4); border-radius:6px;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="flag"><div class="b"></div><div class="r"></div><div class="g"></div></div>
+
+  <div class="app-header">
+    <svg class="crest-mini" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="gg2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f0d78c"/><stop offset="55%" stop-color="#d9ab3d"/><stop offset="100%" stop-color="#8f671f"/>
+      </linearGradient></defs>
+      <circle cx="100" cy="95" r="88" fill="none" stroke="url(#gg2)" stroke-width="6"/>
+      <g fill="url(#gg2)">
+        <path d="M100 30 C70 30 55 55 58 78 C50 74 40 76 36 86 C44 88 48 94 46 102 C38 100 32 106 34 114 C42 112 48 118 48 126 C60 150 80 160 100 160 C120 160 140 150 152 126 C152 118 158 112 166 114 C168 106 162 100 154 102 C152 94 156 88 164 86 C160 76 150 74 142 78 C145 55 130 30 100 30 Z"/>
+        <ellipse cx="100" cy="98" rx="26" ry="30" fill="#241138"/>
+        <path d="M84 90 q16 -10 32 0 q-4 14 -16 20 q-12 -6 -16 -20 Z" fill="url(#gg2)"/>
+      </g>
+    </svg>
+    <div class="brand-block">
+      <div class="brand-name">Oscarian<span>TECH EXPRESS</span></div>
+    </div>
+    <div class="header-status" id="headerStatus">Guest</div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen" id="screen-home">
+    <svg class="hero-crest" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="gg3" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f0d78c"/><stop offset="55%" stop-color="#d9ab3d"/><stop offset="100%" stop-color="#8f671f"/>
+      </linearGradient></defs>
+      <circle cx="100" cy="95" r="88" fill="none" stroke="url(#gg3)" stroke-width="4"/>
+      <g fill="url(#gg3)">
+        <path d="M100 30 C70 30 55 55 58 78 C50 74 40 76 36 86 C44 88 48 94 46 102 C38 100 32 106 34 114 C42 112 48 118 48 126 C60 150 80 160 100 160 C120 160 140 150 152 126 C152 118 158 112 166 114 C168 106 162 100 154 102 C152 94 156 88 164 86 C160 76 150 74 142 78 C145 55 130 30 100 30 Z"/>
+        <ellipse cx="100" cy="98" rx="26" ry="30" fill="#1c0d2e"/>
+        <path d="M84 90 q16 -10 32 0 q-4 14 -16 20 q-12 -6 -16 -20 Z" fill="url(#gg3)"/>
+      </g>
+    </svg>
+    <div class="hero-title">OSCARIAN</div>
+    <div class="hero-sub">TECH EXPRESS</div>
+    <div class="hero-tag">Your 1-Stop Government &amp; Phone Services Hub</div>
+    <div class="hero-loc">📍 Haile Selassie Avenue, Nairobi CBD — next to Technical University of Kenya<br>(Near City Square Huduma Centre)</div>
+
+    <button class="btn btn-primary" onclick="go('signup')">Create Free Account</button>
+    <button class="btn btn-outline" onclick="go('login')">I Already Have an Account</button>
+    <button class="btn btn-gold" onclick="requireLoginThen('services')">Browse Services &amp; Costs</button>
+
+    <div class="why-mini">
+      <div>✅ No Queues<br>Done Online</div>
+      <div>⚡ Fast<br>10–30 Minutes</div>
+      <div>💰 Pay After Service</div>
+      <div>🔒 Verified Agents</div>
+    </div>
+  </div>
+
+  <!-- SIGN UP -->
+  <div class="screen hidden" id="screen-signup">
+    <h2 class="title">Create Account</h2>
+    <p class="subtitle">Sign up to request services and track your payments.</p>
+    <div id="signupError"></div>
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="su-name" placeholder="e.g. Jane Wanjiru">
+    </div>
+    <div class="field">
+      <label>Phone Number (M-Pesa)</label>
+      <input type="tel" id="su-phone" placeholder="07XX XXX XXX">
+    </div>
+    <div class="field">
+      <label>Email (optional)</label>
+      <input type="email" id="su-email" placeholder="you@example.com">
+    </div>
+    <div class="field">
+      <label>Create Password</label>
+      <input type="password" id="su-pass" placeholder="At least 4 characters">
+      <small>Demo account only — don't reuse a sensitive password.</small>
+    </div>
+    <button class="btn btn-primary" onclick="handleSignup()">Create Account</button>
+    <div class="switch-link">Already registered? <a onclick="go('login')">Log in</a></div>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="screen hidden" id="screen-login">
+    <h2 class="title">Welcome Back</h2>
+    <p class="subtitle">Log in with your phone number and password.</p>
+    <div id="loginError"></div>
+    <div class="field">
+      <label>Phone Number</label>
+      <input type="tel" id="li-phone" placeholder="07XX XXX XXX">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="li-pass" placeholder="Your password">
+    </div>
+    <button class="btn btn-primary" onclick="handleLogin()">Log In</button>
+    <div class="switch-link">New here? <a onclick="go('signup')">Create an account</a></div>
+  </div>
+
+  <!-- SERVICES -->
+  <div class="screen hidden" id="screen-services">
+    <h2 class="title">Our Services &amp; Costs</h2>
+    <p class="subtitle">Tap "Request" to queue a service. You only pay after it's done, on the Pay screen.</p>
+    <div class="pay-instructions" style="margin-bottom:18px;">
+      <b>Good to know:</b> Your KRA PIN never expires — it's yours for life. Only the <b>Tax Compliance Certificate</b> expires (valid 12 months), so if yours is old, you'll need a fresh one reissued, not renewed.
+    </div>
+    <div id="servicesList"></div>
+  </div>
+
+  <!-- PAY AFTER SERVICE -->
+  <div class="screen hidden" id="screen-pay">
+    <h2 class="title">Pay After Service</h2>
+    <p class="subtitle">Select the services you've received, confirm the total, then pay via M-Pesa.</p>
+    <div id="payList"></div>
+    <div class="total-bar">
+      <div class="label">TOTAL DUE</div>
+      <div class="amount" id="payTotal">Ksh 0</div>
+    </div>
+    <div class="pay-instructions">
+      <b>How to pay:</b><br>
+      1. Go to M-Pesa menu &gt; Lipa na M-Pesa &gt; Buy Goods and Services<br>
+      2. Till Number: <span class="till-num" id="tillNumberDisplay">9359074</span><br>
+      3. Enter the total amount above &gt; Enter M-Pesa PIN<br>
+      4. Tap "I've Sent Payment" below to get your receipt
+    </div>
+    <button class="btn btn-green" id="payConfirmBtn" onclick="confirmPayment()">I've Sent Payment</button>
+    <div id="payStatusArea"></div>
+    <div id="receiptArea"></div>
+
+    <h2 class="title" style="font-size:17px; margin-top:26px;">Payment History</h2>
+    <div id="paidHistory"></div>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div class="screen hidden" id="screen-account">
+    <h2 class="title">My Account</h2>
+    <div id="accountArea"></div>
+  </div>
+
+  <div class="nav">
+    <button data-screen="home" onclick="go('home')"><span class="ic">🏠</span>Home</button>
+    <button data-screen="services" onclick="requireLoginThen('services')"><span class="ic">🧾</span>Services</button>
+    <button data-screen="pay" onclick="requireLoginThen('pay')"><span class="ic">💳</span>Pay</button>
+    <button data-screen="account" onclick="requireLoginThen('account')"><span class="ic">👤</span>Account</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const SERVICES = [
+  { category:"KRA Services", items:[
+    { id:"kra1", name:"New KRA PIN Registration", price:200 },
+    { id:"kra2", name:"KRA PIN Update", price:150 },
+    { id:"kra3", name:"PIN Retrieval", price:100 },
+    { id:"kra4", name:"Annual Tax Returns Filing", price:500 },
+    { id:"kra5", name:"Tax Compliance Certificate", price:300 },
+  ]},
+  { category:"eCitizen Services", items:[
+    { id:"ec1", name:"ID Application / Replacement", price:500 },
+    { id:"ec2", name:"Birth Certificate", price:200 },
+    { id:"ec3", name:"Certificate of Good Conduct", price:1250 },
+    { id:"ec4", name:"NHIF Registration", price:100 },
+    { id:"ec5", name:"NSSF Registration", price:100 },
+    { id:"ec6", name:"Business Name Registration", price:950 },
+  ]},
+  { category:"HELB & University", items:[
+    { id:"he1", name:"HELB Loan Application", price:300 },
+    { id:"he2", name:"HELB Clearance Certificate", price:1300 },
+    { id:"he3", name:"HELB Status Check", price:100 },
+    { id:"he4", name:"KUCCPS Course Transfer & University Transfers", price:1500 },
+    { id:"he5", name:"University Application", price:500 },
+  ]},
+  { category:"Mobile & Bill Payments", items:[
+    { id:"mo1", name:"Airtime, Data & Bundles (All Networks)", variable:true, min:10, max:1000, note:"Enter top-up amount" },
+    { id:"mo2", name:"KPLC, Water, TV, Netflix Bill Payment (service fee)", price:20 },
+    { id:"mo3", name:"M-Pesa / Airtel Money Send & Receive (service fee)", variable:true, min:10, max:50, note:"Fee depends on amount sent" },
+    { id:"mo4", name:"SIM Swap Assistance", price:100 },
+  ]},
+  { category:"CV & Online Services", items:[
+    { id:"cv1", name:"CV Writing & Formatting", variable:true, min:300, max:800 },
+    { id:"cv2", name:"Cover Letter", price:200 },
+    { id:"cv3", name:"Job Application", price:300 },
+    { id:"cv4", name:"Email Creation", price:100 },
+    { id:"cv5", name:"Poster / Flyer Design", variable:true, min:200, max:500 },
+    { id:"cv6", name:"Online Form Filling", price:150 },
+  ]},
+];
+
+let currentUser = null;  // { name, phone, email }
+const API_BASE = '';     // same origin — backend serves this page too
+
+/* ---------------- API HELPERS ---------------- */
+async function apiPost(path, body){
+  const res = await fetch(API_BASE + path, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+async function apiGet(path){
+  const res = await fetch(API_BASE + path);
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+/* Session persistence — this is a normal standalone website (not a Claude
+   artifact), so plain localStorage is the right tool here. */
+function saveSession(phone){ try{ localStorage.setItem('oteSessionPhone', phone); }catch(e){} }
+function loadSessionPhone(){ try{ return localStorage.getItem('oteSessionPhone'); }catch(e){ return null; } }
+function clearSessionStorage(){ try{ localStorage.removeItem('oteSessionPhone'); }catch(e){} }
+
+/* ---------------- UI HELPERS ---------------- */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2400);
+}
+function fmt(n){ return 'Ksh ' + Number(n).toLocaleString(); }
+function genRef(){
+  return 'OTE-' + Math.random().toString(36).slice(2,6).toUpperCase() + '-' + Date.now().toString().slice(-5);
+}
+
+function go(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById('screen-'+screen).classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  const navBtn = document.querySelector('.nav button[data-screen="'+screen+'"]');
+  if(navBtn) navBtn.classList.add('active');
+  window.scrollTo(0,0);
+  if(screen==='services') renderServices();
+  if(screen==='pay') renderPay();
+  if(screen==='account') renderAccount();
+  updateHeader();
+}
+function requireLoginThen(screen){
+  if(!currentUser){ showToast('Please log in or create an account first'); go('login'); return; }
+  go(screen);
+}
+function updateHeader(){
+  const el = document.getElementById('headerStatus');
+  el.innerHTML = currentUser ? ('Hi, <b>'+currentUser.name.split(' ')[0]+'</b>') : 'Guest';
+}
+
+/* ---------------- AUTH ---------------- */
+async function handleSignup(){
+  const name = document.getElementById('su-name').value.trim();
+  const phone = document.getElementById('su-phone').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const pass = document.getElementById('su-pass').value;
+  const errBox = document.getElementById('signupError');
+  errBox.innerHTML = '';
+
+  if(!name || !phone || !pass){
+    errBox.innerHTML = '<div class="error-msg">Please fill in your name, phone number, and a password.</div>';
+    return;
+  }
+  if(pass.length < 4){
+    errBox.innerHTML = '<div class="error-msg">Password must be at least 4 characters.</div>';
+    return;
+  }
+  try{
+    const data = await apiPost('/api/signup', { name, phone, email, password: pass });
+    currentUser = data.user;
+    saveSession(phone);
+    showToast('Account created — welcome, ' + name.split(' ')[0] + '!');
+    go('services');
+  }catch(e){
+    errBox.innerHTML = `<div class="error-msg">${e.message}</div>`;
+  }
+}
+
+async function handleLogin(){
+  const phone = document.getElementById('li-phone').value.trim();
+  const pass = document.getElementById('li-pass').value;
+  const errBox = document.getElementById('loginError');
+  errBox.innerHTML = '';
+
+  try{
+    const data = await apiPost('/api/login', { phone, password: pass });
+    currentUser = data.user;
+    saveSession(phone);
+    showToast('Welcome back, ' + data.user.name.split(' ')[0] + '!');
+    go('services');
+  }catch(e){
+    errBox.innerHTML = `<div class="error-msg">${e.message}</div>`;
+  }
+}
+
+function handleLogout(){
+  currentUser = null;
+  clearSessionStorage();
+  showToast('Logged out');
+  go('home');
+}
+
+/* ---------------- SERVICES ---------------- */
+function renderServices(){
+  const wrap = document.getElementById('servicesList');
+  wrap.innerHTML = '';
+  SERVICES.forEach(cat=>{
+    const block = document.createElement('div');
+    block.className = 'cat-block';
+    const head = document.createElement('div');
+    head.className = 'cat-head';
+    head.innerHTML = '<span class="dot"></span>' + cat.category;
+    block.appendChild(head);
+
+    cat.items.forEach(item=>{
+      const row = document.createElement('div');
+      row.className = 'svc-row';
+      const priceLabel = item.variable ? (fmt(item.min)+'–'+fmt(item.max)) : fmt(item.price);
+      row.innerHTML = `
+        <div class="svc-top">
+          <div class="svc-name">${item.name}</div>
+          <div class="svc-price">${priceLabel}</div>
+        </div>
+        <div class="svc-actions">
+          ${item.variable ? `<input type="number" min="${item.min}" max="${item.max}" value="${item.min}" id="amt-${item.id}">` : ''}
+          <button class="btn btn-gold btn-sm" style="flex:1;" onclick="requestService('${cat.category}','${item.id}')">Request</button>
+        </div>
+      `;
+      block.appendChild(row);
+    });
+    wrap.appendChild(block);
+  });
+}
+
+async function requestService(category, itemId){
+  const cat = SERVICES.find(c=>c.category===category);
+  const item = cat.items.find(i=>i.id===itemId);
+  let price = item.price;
+  if(item.variable){
+    const input = document.getElementById('amt-'+itemId);
+    const val = Number(input.value);
+    if(!val || val < item.min || val > item.max){
+      showToast(`Enter an amount between ${fmt(item.min)} and ${fmt(item.max)}`);
+      return;
+    }
+    price = val;
+  }
+  try{
+    await apiPost('/api/orders', {
+      phone: currentUser.phone,
+      name: currentUser.name,
+      category,
+      service: item.name,
+      price
+    });
+    showToast('Requested: ' + item.name);
+  }catch(e){
+    showToast('Could not request service — try again');
+  }
+}
+
+/* ---------------- PAY AFTER SERVICE ---------------- */
+let myOrdersCache = [];
+async function refreshMyOrders(){
+  try{
+    const data = await apiGet('/api/orders/' + encodeURIComponent(currentUser.phone));
+    myOrdersCache = data.orders || [];
+  }catch(e){ myOrdersCache = []; }
+}
+function myOrders(status){
+  return myOrdersCache.filter(o=> o.status === status);
+}
+
+async function renderPay(){
+  await refreshMyOrders();
+  const pending = myOrders('pending');
+  const paid = myOrders('paid');
+  const listEl = document.getElementById('payList');
+  const historyEl = document.getElementById('paidHistory');
+  document.getElementById('receiptArea').innerHTML = '';
+  document.getElementById('payStatusArea').innerHTML = '';
+
+  if(pending.length === 0){
+    listEl.innerHTML = `<div class="empty-state"><span class="ic">🧾</span>No services awaiting payment yet.<br>Request a service first.</div>`;
+  } else {
+    listEl.innerHTML = pending.map(o=>`
+      <div class="order-card">
+        <input type="checkbox" class="pay-check" data-amount="${o.price}" data-id="${o.id}" checked onchange="updatePayTotal()">
+        <div class="order-info">
+          <div class="order-name">${o.service}</div>
+          <div class="order-meta">${o.category} · Requested ${new Date(o.createdAt).toLocaleString('en-KE',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+          <span class="badge badge-pending">AWAITING PAYMENT</span>
+        </div>
+        <div class="order-price">${fmt(o.price)}</div>
+      </div>
+    `).join('');
+  }
+
+  historyEl.innerHTML = paid.length === 0
+    ? `<div class="empty-state" style="padding:16px;">No payments yet.</div>`
+    : paid.map(o=>`
+      <div class="order-card">
+        <div class="order-info">
+          <div class="order-name">${o.service}</div>
+          <div class="order-meta">Paid ${new Date(o.paidAt).toLocaleString('en-KE',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})} · Ref: ${o.reference}</div>
+          <span class="badge badge-paid">PAID</span>
+        </div>
+        <div class="order-price">${fmt(o.price)}</div>
+      </div>
+    `).join('');
+
+  updatePayTotal();
+}
+
+function updatePayTotal(){
+  const checks = document.querySelectorAll('.pay-check:checked');
+  let total = 0;
+  checks.forEach(c=> total += Number(c.dataset.amount));
+  document.getElementById('payTotal').textContent = fmt(total);
+  document.getElementById('payConfirmBtn').disabled = checks.length === 0;
+}
+
+async function confirmPayment(){
+  const checks = document.querySelectorAll('.pay-check:checked');
+  const statusArea = document.getElementById('payStatusArea');
+  const payBtn = document.getElementById('payConfirmBtn');
+  statusArea.innerHTML = '';
+  document.getElementById('receiptArea').innerHTML = '';
+
+  if(checks.length === 0){ showToast('Select at least one service to pay for'); return; }
+
+  const orderIds = Array.from(checks).map(c=>c.dataset.id);
+  payBtn.disabled = true;
+  payBtn.textContent = 'Recording payment...';
+
+  try{
+    const data = await apiPost('/api/confirm-payment', { phone: currentUser.phone, orderIds });
+    document.getElementById('receiptArea').innerHTML = `
+      <div class="receipt">
+        ✅ <b>Payment recorded!</b><br>
+        Reference: <span class="ref">${data.reference}</span><br>
+        Amount: <b>${fmt(data.amount)}</b><br>
+        Please keep this reference for your records. Our agent will confirm your M-Pesa message on-site.
+      </div>
+    `;
+    showToast('Payment marked as sent — thank you!');
+    renderPay();
+  }catch(e){
+    statusArea.innerHTML = `<div class="error-msg">${e.message}</div>`;
+  }finally{
+    payBtn.disabled = false;
+    payBtn.textContent = "I've Sent Payment";
+  }
+}
+
+async function loadTillNumber(){
+  try{
+    const data = await apiGet('/api/till');
+    const el = document.getElementById('tillNumberDisplay');
+    if(el && data.till) el.textContent = data.till;
+  }catch(e){ /* keep default shown in HTML */ }
+}
+
+/* ---------------- ACCOUNT ---------------- */
+async function renderAccount(){
+  await refreshMyOrders();
+  const el = document.getElementById('accountArea');
+  const paid = myOrders('paid');
+  const pending = myOrders('pending');
+  const totalSpent = paid.reduce((s,o)=>s+o.price,0);
+  const initials = currentUser.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+  el.innerHTML = `
+    <div class="profile-card">
+      <div class="profile-avatar">${initials}</div>
+      <div class="profile-name">${currentUser.name}</div>
+      <div class="profile-meta">
+        📱 ${currentUser.phone}<br>
+        ${currentUser.email ? '✉️ ' + currentUser.email + '<br>' : ''}
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="num">${paid.length}</div><div class="lbl">Paid Orders</div></div>
+        <div class="stat"><div class="num">${pending.length}</div><div class="lbl">Pending</div></div>
+        <div class="stat"><div class="num">${totalSpent.toLocaleString()}</div><div class="lbl">Total Spent (Ksh)</div></div>
+      </div>
+    </div>
+    <button class="btn btn-outline" onclick="handleLogout()">Log Out</button>
+  `;
+}
+
+/* ---------------- INIT ---------------- */
+async function init(){
+  const savedPhone = loadSessionPhone();
+  if(savedPhone){
+    try{
+      const data = await apiGet('/api/account/' + encodeURIComponent(savedPhone));
+      currentUser = data.user;
+    }catch(e){ clearSessionStorage(); /* account no longer exists */ }
+  }
+  updateHeader();
+  go('home');
+  loadTillNumber();
+}
+init();
+</script>
+</body>
+</html>
